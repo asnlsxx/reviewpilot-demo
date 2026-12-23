@@ -6,12 +6,12 @@ import sys
 from contextlib import closing
 
 from .events import Event
-from .inbox import Inbox
+from .inbox import Inbox, ReplayConflict
 from .render import card
 
 
 def ingest(inbox, source, errors):
-    inserted = rejected = 0
+    inserted = replayed = rejected = conflicts = 0
     for number, line in enumerate(source, start=1):
         if not line.strip():
             continue
@@ -20,10 +20,16 @@ def ingest(inbox, source, errors):
             card(event)  # Validate that the stored event can be rendered.
             if inbox.accept(event):
                 inserted += 1
+            else:
+                replayed += 1
+        except ReplayConflict as exc:
+            print(f"line {number}: {exc}", file=errors)
+            rejected += 1
+            conflicts += 1
         except ValueError as exc:
             print(f"line {number}: {exc}", file=errors)
             rejected += 1
-    return {"inserted": inserted, "rejected": rejected}
+    return {"inserted": inserted, "replayed": replayed, "rejected": rejected, "conflicts": conflicts}
 
 
 def main() -> int:
