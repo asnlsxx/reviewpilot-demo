@@ -1,21 +1,34 @@
 name: ReviewPilot
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch' &&
+  format('ReviewPilot retry #{0} @ {1}', inputs.pr_number, inputs.expected_head) ||
+  format('ReviewPilot PR #{0} @ {1}', github.event.pull_request.number, github.event.pull_request.head.sha) }}
 on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'Open single-commit PR to recover'
+        required: true
+        type: string
+      expected_head:
+        description: 'Exact application commit (40 characters)'
+        required: true
+        type: string
   pull_request:
-    types: [opened, synchronize, edited]
+    types: [opened, synchronize]
     branches: [main]
 permissions: {}
 concurrency:
-  group: reviewpilot-${{ github.event.pull_request.number }}
+  group: reviewpilot-${{ inputs.pr_number || github.event.pull_request.number }}
   cancel-in-progress: false
 
 jobs:
   review:
     if: >-
-      (github.event.action != 'edited' ||
-       (github.event.pull_request.commits == 1 && github.event.changes.body != null)) &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login == github.repository_owner)) &&
       github.actor == github.repository_owner &&
-      github.event.pull_request.user.login == github.repository_owner &&
       github.triggering_actor == github.repository_owner
     permissions:
       actions: read
@@ -28,29 +41,31 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: asnlsxx/ReviewPilot
-          ref: 6b051b6e4f5dd724c3e81fd69a65e431749d1fe3
+          ref: 11045602796b234164031aa41dcef25b64051aca
           path: engine
           persist-credentials: false
       - name: Read reviewer conditions from the base commit
-        if: github.head_ref == 'fix/carrier-replay' && github.event.action != 'synchronize'
+        id: policy
+        if: inputs.pr_number == '1' || (github.head_ref == 'fix/carrier-replay' && github.event.action == 'opened')
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
           path: policy
           sparse-checkout: review
           persist-credentials: false
       - name: Run the pinned engine
         uses: ./engine
         with:
-          engine-sha: 6b051b6e4f5dd724c3e81fd69a65e431749d1fe3
+          engine-sha: 11045602796b234164031aa41dcef25b64051aca
           github-token: ${{ github.token }}
           deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
           post-comment: 'true'
-          decisions: ${{ github.head_ref == 'fix/carrier-replay' && github.event.action != 'synchronize' && format('{0}/policy/review/requests.json', github.workspace) || '' }}
+          decisions: ${{ steps.policy.outcome == 'success' && format('{0}/policy/review/requests.json', github.workspace) || '' }}
           portable: 'true'
           compare-full: 'true'
 
   tests:
+    if: github.event_name == 'pull_request'
     name: Parcel Relay tests
     runs-on: ubuntu-latest
     timeout-minutes: 3
