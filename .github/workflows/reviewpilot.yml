@@ -1,0 +1,63 @@
+name: ReviewPilot
+on:
+  pull_request:
+    types: [opened, synchronize]
+    branches: [main]
+permissions: {}
+concurrency:
+  group: reviewpilot-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor == github.repository_owner &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      github.triggering_actor == github.repository_owner
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Fetch the trusted engine, never the PR branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: asnlsxx/ReviewPilot
+          ref: 8199f43dbffa251cb91eb00c898b2f0c3b1e6bff
+          path: engine
+          persist-credentials: false
+      - name: Read reviewer conditions from the base commit
+        if: github.head_ref == 'fix/carrier-replay' && github.event.action == 'opened'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: policy
+          sparse-checkout: review
+          persist-credentials: false
+      - name: Run the pinned engine
+        uses: ./engine
+        with:
+          engine-sha: 8199f43dbffa251cb91eb00c898b2f0c3b1e6bff
+          github-token: ${{ github.token }}
+          deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
+          post-comment: 'true'
+          decisions: ${{ github.head_ref == 'fix/carrier-replay' && github.event.action == 'opened' && format('{0}/policy/review/requests.json', github.workspace) || '' }}
+          portable: 'true'
+          compare-full: 'true'
+
+  tests:
+    name: Parcel Relay tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s tests -v
+      - run: node --check web/app.js

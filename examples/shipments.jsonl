@@ -1,0 +1,6 @@
+{"carrier":"north","event_id":"23","tracking":"PKG-400","kind":"accepted","occurred_at":"2026-01-05T08:45:00Z","data":{"merchant":"Orchard Books"}}
+{"carrier":"north","event_id":"24","tracking":"PKG-400","kind":"departed","occurred_at":"2026-01-05T09:55:00Z","data":{"origin":"Leeds","next_hub":"York"}}
+{"carrier":"north","event_id":"25","tracking":"PKG-400","kind":"delivered","occurred_at":"2026-01-05T12:05:00Z","data":{"recipient":"front desk","expected_at":"2026-01-05T12:00:00Z"}}
+{"carrier":"west","event_id":"26","tracking":"PKG-091","kind":"scheduled","occurred_at":"2026-01-05T13:04:00Z","data":{"start":"14:00","end":"16:00"}}
+{"carrier":"west","event_id":"27","tracking":"PKG-091","kind":"loaded","occurred_at":"2026-01-05T13:30:00Z","data":{"vehicle":"Van 22","stop":"4"}}
+{"carrier":"west","event_id":"28","tracking":"PKG-091","kind":"attempted","occurred_at":"2026-01-05T14:20:00Z","data":{"attempt":"1","reason":"lift unavailable"}}

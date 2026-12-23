@@ -1,0 +1,10 @@
+{
+  "name": "parcel-relay-console",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check app.js",
+    "start": "python -m http.server --bind 127.0.0.1 8080"
+  }
+}

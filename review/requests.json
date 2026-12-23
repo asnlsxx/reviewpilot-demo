@@ -1,0 +1,23 @@
+{
+  "requests": [
+    {
+      "id": "replay",
+      "kind": "add_test",
+      "path": "dispatch/inbox.py",
+      "test_path": "tests/test_replay.py",
+      "contains": "self.assertFalse(inbox.accept(retry))"
+    },
+    {
+      "id": "lock",
+      "kind": "remove_change",
+      "path": "web/pnpm-lock.yaml"
+    },
+    {
+      "id": "contract",
+      "kind": "add_test",
+      "path": "dispatch/views/refunded.py",
+      "test_path": "tests/test_replay.py",
+      "contains": "render_refund(event)"
+    }
+  ]
+}

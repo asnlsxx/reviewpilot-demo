@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parcel Relay · Operations feed</title>
+  <style>
+    body { color: #233149; font: 16px system-ui; margin: 4rem auto; max-width: 52rem; padding: 1rem; }
+    header { display: flex; align-items: center; justify-content: space-between; }
+    li { padding: 1rem 0; border-bottom: 1px solid #dde4ef; }
+    ul { padding: 0; list-style: none; }
+    small { display: block; margin-bottom: .25rem; color: #566982; }
+    input { font: inherit; max-width: 100%; }
+  </style>
+  <header><h1>Parcel Relay</h1><input aria-label="Filter by tracking ID" type="search" placeholder="Tracking ID"></header>
+  <p>Choose a local feed exported by <code>python -m dispatch feed</code>.</p>
+  <input aria-label="Events JSONL file" type="file" accept=".ndjson,.jsonl">
+  <p role="status" aria-live="polite"></p>
+  <ul></ul>
+  <script type="module" src="app.js"></script>
+</html>
