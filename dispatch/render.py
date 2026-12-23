@@ -1,6 +1,7 @@
 """Public shape of the JSONL feed consumed by the web console."""
 
 from .events import Event
+from .labels import event_label
 from .views.accepted import render as render_accepted
 from .views.address import render as render_address
 from .views.attempted import render as render_attempted
@@ -52,7 +53,7 @@ def card(event: Event) -> dict[str, str]:
     except KeyError as exc:
         raise ValueError(f"Missing {event.kind} field: {exc.args[0]}") from exc
     return {
-        "id": event.event_id,
+        "id": event_label(event),
         "carrier": event.carrier,
         "tracking": event.tracking,
         "occurred_at": event.occurred_at,

@@ -1,9 +1,10 @@
 from dispatch.delay import delay_minutes
 from dispatch.events import Event
+from dispatch.labels import event_label
 
 
 def render(event: Event) -> str:
-    label = event.event_id
+    label = event_label(event)
     recipient = event.data.get("recipient", "recipient")
     expected = event.data.get("expected_at")
     delay = delay_minutes(expected, event.occurred_at) if expected else 0
